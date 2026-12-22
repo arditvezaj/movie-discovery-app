@@ -1,5 +1,7 @@
 # MovieDiscoveryApp
 
+[![CI](https://github.com/arditvezaj/movie-discovery-app/actions/workflows/ci.yml/badge.svg)](https://github.com/arditvezaj/movie-discovery-app/actions/workflows/ci.yml)
+
 Overview
 - This is a React Native application utilizing React Query for API data fetching with caching strategies, alongside Redux for client-side global state. Caching in React Query is persisted using PersistQueryClientProvider, allowing for efficient data retrieval and management.
 
