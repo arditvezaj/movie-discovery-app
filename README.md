@@ -20,7 +20,11 @@ Setup Instructions
 2. Install dependencies
    npm install
 
-3. Running app
+3. Add your TMDB token
+   cp .env.example .env
+   Then paste your own API Read Access Token from https://www.themoviedb.org/settings/api
+
+4. Running app
    npx expo start
 
    
