@@ -1,9 +1,9 @@
 import { configureStore } from "@reduxjs/toolkit";
-import moviesReducer from "./modules/movies/slice";
+import categoryReducer from "./modules/category/slice";
 
 const store = configureStore({
   reducer: {
-    movies: moviesReducer,
+    category: categoryReducer,
   },
 });
 

@@ -1,13 +1,16 @@
-import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { RouteProp } from "@react-navigation/native";
+import {
+  NativeStackNavigationProp,
+  NativeStackScreenProps,
+} from "@react-navigation/native-stack";
 
 export type RootStackParamList = {
-  Home: { id: string; name?: string; path: string };
-  Category: { id: string; name?: string; path: string };
-  MovieDetails: { id: string; name?: string; path: string };
+  Home: undefined;
+  Category: { focusSearch?: boolean } | undefined;
+  MovieDetails: { id: number; title: string };
 };
 
 export type RootStackNavigationProp =
   NativeStackNavigationProp<RootStackParamList>;
 
-export type RootStackRouteProp = RouteProp<RootStackParamList>;
+export type RootStackScreenProps<Name extends keyof RootStackParamList> =
+  NativeStackScreenProps<RootStackParamList, Name>;

@@ -1,25 +1,23 @@
-import { TouchableOpacity, StyleSheet } from "react-native";
+import { Platform } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 
-import { Ionicons } from "@expo/vector-icons";
+import { RootStackNavigationProp } from "../../types/RootStackTypes";
+import IconButton from "./IconButton";
 
 const BackButton = () => {
-  const navigation = useNavigation();
+  const navigation = useNavigation<RootStackNavigationProp>();
   return (
-    <TouchableOpacity
-      style={styles.container}
-      onPress={() => navigation.goBack()}
-    >
-      <Ionicons name="arrow-back-outline" size={35} />
-    </TouchableOpacity>
+    <IconButton
+      icon={Platform.OS === "android" ? "arrow-back" : "chevron-back"}
+      label="Back"
+      // The browser can open a film directly, with nothing to go back to.
+      onPress={() =>
+        navigation.canGoBack()
+          ? navigation.goBack()
+          : navigation.navigate("Home")
+      }
+    />
   );
 };
-
-const styles = StyleSheet.create({
-  container: {
-    height: 35,
-    width: 35,
-  },
-});
 
 export default BackButton;

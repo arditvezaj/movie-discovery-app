@@ -1,6 +1,11 @@
 export const categories = [
-  { id: "1", name: "Popular", path: "popular" },
-  { id: "2", name: "Now Playing", path: "now_playing" },
-  { id: "3", name: "Top Rated", path: "top_rated" },
-  { id: "4", name: "Upcoming", path: "upcoming" },
-];
+  { name: "Popular", path: "popular" },
+  { name: "Now playing", path: "now_playing" },
+  { name: "Top rated", path: "top_rated" },
+  { name: "Upcoming", path: "upcoming" },
+] as const;
+
+export type CategoryPath = (typeof categories)[number]["path"];
+
+export const categoryName = (path: CategoryPath) =>
+  categories.find((category) => category.path === path)!.name;

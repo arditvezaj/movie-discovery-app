@@ -1,118 +1,212 @@
+import { useCallback, useState } from "react";
 import {
-  View,
-  Text,
-  RefreshControl,
-  SafeAreaView,
   Linking,
-  StyleSheet,
+  RefreshControl,
   ScrollView,
+  View,
+  useWindowDimensions,
 } from "react-native";
-import { useQuery } from "@tanstack/react-query";
-import { axiosInstance } from "../api/axios";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+import { useMovieDetails } from "../api/movies";
+import { useIsOnline } from "../hooks/useIsOnline";
+import { usePastPicture } from "../hooks/usePastPicture";
+import { maxContentWidth, spacing, useTheme } from "../theme";
+import type { RootStackScreenProps } from "../types/RootStackTypes";
+import { explainError } from "../utils/errors";
 import {
-  RootStackRouteProp,
-  RootStackNavigationProp,
-} from "../types/RootStackTypes";
+  countriesOf,
+  durationOf,
+  genresOf,
+  ratingOf,
+  releaseOf,
+  websiteOf,
+} from "../utils/film";
 
-import Header from "../components/molecules/Header";
+import AppText from "../components/atoms/AppText";
+import BackButton from "../components/atoms/BackButton";
+import Button from "../components/atoms/Button";
+import FilmImage from "../components/atoms/FilmImage";
+import { Bone, SkeletonGroup } from "../components/atoms/Skeleton";
+import Notice from "../components/molecules/Notice";
+import PictureBar, {
+  pictureBarHeight,
+} from "../components/molecules/PictureBar";
+import StateMessage from "../components/molecules/StateMessage";
 
-type MovieDetailsScreenProps = {
-  navigation: RootStackNavigationProp;
-  route: RootStackRouteProp;
-};
+const MovieDetailsScreen = ({
+  route,
+}: RootStackScreenProps<"MovieDetails">) => {
+  const { id, title } = route.params;
+  const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
+  const window = useWindowDimensions();
+  const isOnline = useIsOnline();
+  const [isRefreshing, setIsRefreshing] = useState(false);
 
-type GenreProps = {
-  id: string;
-  name: string;
-};
+  const { film, isComplete, error, refetch } = useMovieDetails(id);
 
-const MovieDetails = ({ navigation, route }: MovieDetailsScreenProps) => {
-  const { isPending, error, data, isFetching, refetch, isRefetching } =
-    useQuery({
-      queryKey: ["movieDetails", route.params.id],
-      queryFn: async () => {
-        const { data } = await axiosInstance.get(`${route.params.id}`);
+  const pictureHeight = Math.round(
+    Math.min(window.width * 0.9, window.height * 0.5) + insets.top / 2,
+  );
+  const { isPast, onScroll } = usePastPicture(
+    pictureHeight - insets.top - pictureBarHeight,
+  );
 
-        return data;
-      },
-    });
+  const refresh = useCallback(async () => {
+    setIsRefreshing(true);
+    await refetch();
+    setIsRefreshing(false);
+  }, [refetch]);
 
-  if (isPending) return <Text style={styles.issueText}>Loading...</Text>;
-
-  if (error)
-    return (
-      <Text style={styles.issueText}>
-        An error has occurred: {error.message}
-      </Text>
-    );
-
-  const fields = [
-    { label: "Title", value: data.title },
-    { label: "Overview", value: data.overview },
-    { label: "Release Date", value: data.release_date },
-    { label: "Link", value: data.homepage },
-    { label: "Rating", value: data.vote_average?.toFixed(1) },
-    {
-      label: "Genres",
-      value: data.genres?.map((genre: GenreProps) => genre.name).join(", "),
-    },
-    { label: "Duration", value: data.runtime + " min" },
-    { label: "Country Origin", value: data.origin_country },
-  ];
+  const website = film && websiteOf(film);
+  const rating = film && ratingOf(film);
+  const facts = film
+    ? [
+        {
+          label: "Rating",
+          value: rating ? `${rating} out of 10` : "Not rated yet",
+        },
+        {
+          label: "Release date",
+          value: releaseOf(film)?.full ?? "Not announced",
+        },
+        { label: "Duration", value: durationOf(film) },
+        { label: "Genres", value: genresOf(film).join(", ") },
+        { label: "Country", value: countriesOf(film) },
+      ].filter((fact) => fact.value)
+    : [];
 
   return (
-    <SafeAreaView style={styles.container}>
-      <Header title={route.params.name || "Movie Details"} />
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
       <ScrollView
-        style={styles.innerContainer}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+        contentContainerStyle={{ paddingBottom: insets.bottom + spacing.xxl }}
         refreshControl={
-          <RefreshControl refreshing={isRefetching} onRefresh={refetch} />
+          <RefreshControl
+            refreshing={isRefreshing}
+            onRefresh={refresh}
+            tintColor={colors.text}
+            colors={[colors.text]}
+            progressBackgroundColor={colors.surface}
+            progressViewOffset={insets.top + pictureBarHeight}
+          />
         }
       >
-        {fields.map((field) => (
-          <View key={field.label} style={styles.field}>
-            <Text style={styles.label}>{field.label}:</Text>
-            {field.value?.includes("http") ? (
-              <Text
-                style={[styles.value, { color: "#0047AB" }]}
-                onPress={() => Linking.openURL(field.value)}
-              >
-                {field.value}
-              </Text>
+        {film && (
+          <FilmImage
+            film={film}
+            kind="still"
+            width={window.width}
+            height={pictureHeight}
+          />
+        )}
+
+        <View
+          style={{
+            width: "100%",
+            maxWidth: maxContentWidth,
+            alignSelf: "center",
+            gap: spacing.lg,
+            marginTop: film ? spacing.lg : insets.top + pictureBarHeight,
+          }}
+        >
+          <AppText
+            variant="title"
+            accessibilityRole="header"
+            style={{ paddingHorizontal: spacing.lg }}
+          >
+            {film?.title ?? title}
+          </AppText>
+
+          {film && (
+            <AppText style={{ paddingHorizontal: spacing.lg }}>
+              {film.overview || "TMDB has no description for this film yet."}
+            </AppText>
+          )}
+
+          {!isComplete && !isOnline ? (
+            film ? (
+              <Notice text="You're offline. The rest of the details load once you're connected." />
             ) : (
-              <Text style={styles.value}>{field.value}</Text>
-            )}
-          </View>
-        ))}
+              <StateMessage
+                title="You're offline"
+                body="This film isn't saved on this device yet. It loads as soon as you're connected."
+              />
+            )
+          ) : error && !isComplete ? (
+            <StateMessage
+              {...explainError(error)}
+              action={{ title: "Try again", onPress: refresh }}
+            />
+          ) : (
+            error && (
+              <Notice
+                text="The details couldn't be updated."
+                onRetry={refresh}
+              />
+            )
+          )}
+
+          {website && (
+            <View style={{ paddingHorizontal: spacing.lg }}>
+              <Button
+                role="link"
+                title={`Visit ${website.host}`}
+                icon="open-outline"
+                onPress={() => Linking.openURL(website.url)}
+              />
+            </View>
+          )}
+
+          {facts.length > 0 && (
+            <View style={{ paddingHorizontal: spacing.lg }}>
+              {facts.map(({ label, value }) => (
+                <View
+                  key={label}
+                  accessible
+                  style={{
+                    flexDirection: "row",
+                    flexWrap: "wrap",
+                    columnGap: spacing.md,
+                    paddingVertical: spacing.md,
+                    borderTopWidth: 1,
+                    borderTopColor: colors.line,
+                  }}
+                >
+                  <AppText variant="small" color="muted" style={{ width: 104 }}>
+                    {label}
+                  </AppText>
+                  <AppText
+                    variant="label"
+                    style={{ flexGrow: 1, flexShrink: 1, flexBasis: 140 }}
+                  >
+                    {value}
+                  </AppText>
+                </View>
+              ))}
+            </View>
+          )}
+
+          {!isComplete && !error && isOnline && (
+            <SkeletonGroup
+              style={{ paddingHorizontal: spacing.lg, gap: spacing.lg }}
+            >
+              <Bone style={{ height: 18, width: "60%" }} />
+              <Bone style={{ height: 18, width: "50%" }} />
+            </SkeletonGroup>
+          )}
+        </View>
       </ScrollView>
-    </SafeAreaView>
+
+      <PictureBar
+        title={film?.title ?? title}
+        solid={isPast || !film}
+        left={<BackButton />}
+      />
+    </View>
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  innerContainer: {
-    padding: 20,
-    borderRadius: 12,
-    backgroundColor: "#fff",
-  },
-  field: {
-    marginTop: 20,
-    gap: 5,
-  },
-  label: {
-    fontSize: 15,
-    fontWeight: "700",
-  },
-  value: {
-    fontSize: 15,
-    fontWeight: "500",
-  },
-  issueText: {
-    marginTop: 100,
-  },
-});
-
-export default MovieDetails;
+export default MovieDetailsScreen;
