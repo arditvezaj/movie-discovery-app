@@ -1,41 +1,66 @@
-import { View, TextInput, StyleSheet } from "react-native";
-
-import { MaterialIcons } from "@expo/vector-icons";
+import { Pressable, TextInput, View } from "react-native";
+import { radius, spacing, touch, type, useTheme } from "../../theme";
+import Icon from "../atoms/Icon";
 
 type Props = {
   text: string;
   setText: (text: string) => void;
   placeholder: string;
+  autoFocus?: boolean;
 };
 
-const SearchInput = ({ text, setText, placeholder }: Props) => {
+const SearchInput = ({ text, setText, placeholder, autoFocus }: Props) => {
+  const { colors, isDark } = useTheme();
   return (
-    <View style={styles.container}>
-      <MaterialIcons name="search" size={24} color="#B3B3B3" />
+    <View
+      style={{
+        flexDirection: "row",
+        alignItems: "center",
+        minHeight: 48,
+        paddingLeft: spacing.md,
+        borderRadius: radius.md,
+        backgroundColor: colors.sunken,
+      }}
+    >
+      <Icon name="search" size={20} color={colors.muted} />
       <TextInput
         value={text}
-        onChangeText={(e: string) => setText(e)}
+        onChangeText={setText}
         placeholder={placeholder}
-        placeholderTextColor="#808080"
-        style={{ width: "100%" }}
+        placeholderTextColor={colors.muted}
+        accessibilityLabel={placeholder}
+        autoFocus={autoFocus}
+        autoCorrect={false}
+        returnKeyType="search"
+        keyboardAppearance={isDark ? "dark" : "light"}
+        selectionColor={colors.star}
+        style={{
+          flex: 1,
+          minWidth: 0,
+          minHeight: 48,
+          paddingHorizontal: spacing.md,
+          color: colors.text,
+          fontFamily: type.body.fontFamily,
+          fontSize: type.body.fontSize,
+        }}
       />
+      {!!text && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Clear search"
+          onPress={() => setText("")}
+          style={{
+            width: touch,
+            height: touch,
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <Icon name="close-circle" size={20} color={colors.muted} />
+        </Pressable>
+      )}
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  container: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    width: "100%",
-    borderWidth: 2,
-    borderColor: "#E6E8EC",
-    borderRadius: 12,
-    backgroundColor: "#fff",
-    paddingHorizontal: 15,
-    paddingVertical: 10,
-  },
-});
 
 export default SearchInput;
