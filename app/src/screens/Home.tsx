@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback } from "react";
 import {
   RefreshControl,
   ScrollView,
@@ -11,6 +11,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useMovies } from "../api/movies";
 import { useIsOnline } from "../hooks/useIsOnline";
+import { useRefresh } from "../hooks/useRefresh";
 import { usePastPicture } from "../hooks/usePastPicture";
 import { setCategory } from "../redux/modules/category/slice";
 import { maxContentWidth, spacing, useTheme } from "../theme";
@@ -19,6 +20,7 @@ import type { RootStackScreenProps } from "../types/RootStackTypes";
 import { explainError } from "../utils/errors";
 
 import IconButton from "../components/atoms/IconButton";
+import { drawnInksOf } from "../components/atoms/PosterArt";
 import { Bone, SkeletonGroup } from "../components/atoms/Skeleton";
 import Attribution from "../components/molecules/Attribution";
 import Notice from "../components/molecules/Notice";
@@ -50,7 +52,6 @@ const HomeScreen = ({ navigation }: RootStackScreenProps<"Home">) => {
   const queryClient = useQueryClient();
   const isRestoring = useIsRestoring();
   const isOnline = useIsOnline();
-  const [isRefreshing, setIsRefreshing] = useState(false);
 
   const popular = useMovies("popular");
   const featured = popular.data?.[0];
@@ -62,11 +63,11 @@ const HomeScreen = ({ navigation }: RootStackScreenProps<"Home">) => {
     pictureHeight - insets.top - pictureBarHeight,
   );
 
-  const refresh = useCallback(async () => {
-    setIsRefreshing(true);
-    await queryClient.refetchQueries({ queryKey: ["movies"], type: "active" });
-    setIsRefreshing(false);
-  }, [queryClient]);
+  const reload = useCallback(
+    () => queryClient.refetchQueries({ queryKey: ["movies"], type: "active" }),
+    [queryClient],
+  );
+  const { isRefreshing, refresh } = useRefresh(reload);
 
   const openSearch = () => {
     dispatch(setCategory("popular"));
@@ -114,6 +115,8 @@ const HomeScreen = ({ navigation }: RootStackScreenProps<"Home">) => {
                 width={window.width}
                 height={pictureHeight}
               />
+            ) : popular.data ? (
+              <View style={{ height: insets.top + pictureBarHeight }} />
             ) : (
               <SkeletonGroup style={{ gap: spacing.md }}>
                 <Bone style={{ height: pictureHeight, borderRadius: 0 }} />
@@ -137,12 +140,15 @@ const HomeScreen = ({ navigation }: RootStackScreenProps<"Home">) => {
               )
             )}
 
-            <FilmSection
-              path="popular"
-              select={withoutFeatured}
-              renderFilm={(film) => <PosterCard film={film} />}
-              boneStyle={posterSize}
-            />
+            {/* A single popular film is already at the top. */}
+            {popular.data?.length !== 1 && (
+              <FilmSection
+                path="popular"
+                select={withoutFeatured}
+                renderFilm={(film) => <PosterCard film={film} />}
+                boneStyle={posterSize}
+              />
+            )}
             <FilmSection
               path="now_playing"
               renderFilm={(film) => <StillCard film={film} />}
@@ -175,7 +181,8 @@ const HomeScreen = ({ navigation }: RootStackScreenProps<"Home">) => {
       <PictureBar
         title="Movie Discovery"
         titleOnPicture
-        solid={isPast || isBlocked}
+        inks={drawnInksOf(featured)}
+        solid={isPast || !featured}
         right={
           <IconButton icon="search" label="Search films" onPress={openSearch} />
         }

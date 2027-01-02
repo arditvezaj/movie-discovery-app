@@ -1,4 +1,3 @@
-import { useCallback, useState } from "react";
 import {
   Linking,
   RefreshControl,
@@ -10,6 +9,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useMovieDetails } from "../api/movies";
 import { useIsOnline } from "../hooks/useIsOnline";
+import { useRefresh } from "../hooks/useRefresh";
 import { usePastPicture } from "../hooks/usePastPicture";
 import { maxContentWidth, spacing, useTheme } from "../theme";
 import type { RootStackScreenProps } from "../types/RootStackTypes";
@@ -27,6 +27,7 @@ import AppText from "../components/atoms/AppText";
 import BackButton from "../components/atoms/BackButton";
 import Button from "../components/atoms/Button";
 import FilmImage from "../components/atoms/FilmImage";
+import { drawnInksOf } from "../components/atoms/PosterArt";
 import { Bone, SkeletonGroup } from "../components/atoms/Skeleton";
 import Notice from "../components/molecules/Notice";
 import PictureBar, {
@@ -42,7 +43,6 @@ const MovieDetailsScreen = ({
   const insets = useSafeAreaInsets();
   const window = useWindowDimensions();
   const isOnline = useIsOnline();
-  const [isRefreshing, setIsRefreshing] = useState(false);
 
   const { film, isComplete, error, refetch } = useMovieDetails(id);
 
@@ -53,12 +53,9 @@ const MovieDetailsScreen = ({
     pictureHeight - insets.top - pictureBarHeight,
   );
 
-  const refresh = useCallback(async () => {
-    setIsRefreshing(true);
-    await refetch();
-    setIsRefreshing(false);
-  }, [refetch]);
+  const { isRefreshing, refresh } = useRefresh(refetch);
 
+  const problem = explainError(error);
   const website = film && websiteOf(film);
   const rating = film && ratingOf(film);
   const facts = film
@@ -135,19 +132,21 @@ const MovieDetailsScreen = ({
                 body="This film isn't saved on this device yet. It loads as soon as you're connected."
               />
             )
-          ) : error && !isComplete ? (
+          ) : error && !film ? (
             <StateMessage
-              {...explainError(error)}
+              {...problem}
               action={{ title: "Try again", onPress: refresh }}
             />
-          ) : (
-            error && (
-              <Notice
-                text="The details couldn't be updated."
-                onRetry={refresh}
-              />
-            )
-          )}
+          ) : error ? (
+            <Notice
+              text={
+                isComplete
+                  ? "The details couldn't be updated."
+                  : `${problem.title}. ${problem.body}`
+              }
+              onRetry={refresh}
+            />
+          ) : null}
 
           {website && (
             <View style={{ paddingHorizontal: spacing.lg }}>
@@ -203,6 +202,7 @@ const MovieDetailsScreen = ({
       <PictureBar
         title={film?.title ?? title}
         solid={isPast || !film}
+        inks={drawnInksOf(film)}
         left={<BackButton />}
       />
     </View>

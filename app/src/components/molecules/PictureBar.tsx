@@ -3,7 +3,7 @@ import { View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { spacing, touch, useTheme } from "../../theme";
+import { Inks, spacing, touch, useTheme } from "../../theme";
 import AppText from "../atoms/AppText";
 
 type Props = {
@@ -12,6 +12,8 @@ type Props = {
   solid: boolean;
   /** Shows the title on top of the picture too. */
   titleOnPicture?: boolean;
+  /** The inks when a drawn poster is behind the bar. Photos get a dark shade instead. */
+  inks?: Inks;
   left?: ReactNode;
   right?: ReactNode;
 };
@@ -19,7 +21,14 @@ type Props = {
 export const pictureBarHeight = touch + spacing.sm * 2;
 
 /** The bar above a full-width picture. It turns solid when the text would run beneath it. */
-const PictureBar = ({ title, solid, titleOnPicture, left, right }: Props) => {
+const PictureBar = ({
+  title,
+  solid,
+  titleOnPicture,
+  inks,
+  left,
+  right,
+}: Props) => {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
 
@@ -37,17 +46,22 @@ const PictureBar = ({ title, solid, titleOnPicture, left, right }: Props) => {
         borderBottomColor: solid ? colors.line : "transparent",
       }}
     >
-      <StatusBar style={solid ? "auto" : "light"} />
-      {!solid && (
+      <StatusBar style={solid ? "auto" : (inks?.statusBar ?? "light")} />
+      {!solid && !inks && (
         <LinearGradient
           pointerEvents="none"
-          colors={["rgba(8,18,15,0.72)", "rgba(8,18,15,0)"]}
+          colors={[
+            "rgba(8,18,15,0.75)",
+            "rgba(8,18,15,0.6)",
+            "rgba(8,18,15,0)",
+          ]}
+          locations={[0, 0.65, 1]}
           style={{
             position: "absolute",
             top: 0,
             left: 0,
             right: 0,
-            height: insets.top + pictureBarHeight,
+            height: insets.top + pictureBarHeight + spacing.sm,
           }}
         />
       )}
@@ -68,7 +82,7 @@ const PictureBar = ({ title, solid, titleOnPicture, left, right }: Props) => {
               variant="item"
               numberOfLines={1}
               maxFontSizeMultiplier={1.4}
-              style={!solid && { color: "#FFFFFF" }}
+              style={!solid && { color: inks?.text ?? "#FFFFFF" }}
             >
               {title}
             </AppText>

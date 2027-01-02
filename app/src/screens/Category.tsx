@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { FlatList, RefreshControl, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { useIsRestoring } from "@tanstack/react-query";
@@ -9,6 +9,7 @@ import { useMovies } from "../api/movies";
 import { categoryName } from "../constants/categories";
 import useDebounce from "../hooks/useDebounce";
 import { useIsOnline } from "../hooks/useIsOnline";
+import { useRefresh } from "../hooks/useRefresh";
 import { selectCategory } from "../redux/modules/category/slice";
 import { maxContentWidth, spacing, useTheme } from "../theme";
 import type { Movie } from "../types/Movie";
@@ -36,7 +37,6 @@ const CategoryScreen = ({ route }: RootStackScreenProps<"Category">) => {
 
   const [search, setSearch] = useState("");
   const query = useDebounce(search, 300).trim().toLowerCase();
-  const [isRefreshing, setIsRefreshing] = useState(false);
 
   const { data, error, isRefetchError, refetch } = useMovies(category);
 
@@ -45,11 +45,7 @@ const CategoryScreen = ({ route }: RootStackScreenProps<"Category">) => {
     [data, query],
   );
 
-  const refresh = useCallback(async () => {
-    setIsRefreshing(true);
-    await refetch();
-    setIsRefreshing(false);
-  }, [refetch]);
+  const { isRefreshing, refresh } = useRefresh(refetch);
 
   const empty = !data ? (
     error && isOnline ? (

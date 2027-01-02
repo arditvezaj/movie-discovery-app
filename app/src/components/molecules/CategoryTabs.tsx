@@ -1,6 +1,7 @@
+import { useRef } from "react";
 import { Pressable, ScrollView } from "react-native";
 import { useDispatch, useSelector } from "react-redux";
-import { categories } from "../../constants/categories";
+import { CategoryPath, categories } from "../../constants/categories";
 import {
   selectCategory,
   setCategory,
@@ -13,8 +14,19 @@ const CategoryTabs = () => {
   const dispatch = useDispatch();
   const selected = useSelector(selectCategory);
 
+  // On narrow phones the chosen tab can start outside the screen.
+  const scroller = useRef<ScrollView>(null);
+  const positions = useRef<Partial<Record<CategoryPath, number>>>({});
+  const reveal = (path: CategoryPath) =>
+    scroller.current?.scrollTo({
+      x: (positions.current[path] ?? 0) - spacing.xxl,
+      animated: false,
+    });
+
   return (
     <ScrollView
+      ref={scroller}
+      onContentSizeChange={() => reveal(selected)}
       horizontal
       showsHorizontalScrollIndicator={false}
       accessibilityRole="tablist"
@@ -28,7 +40,13 @@ const CategoryTabs = () => {
             key={path}
             accessibilityRole="tab"
             accessibilityState={{ selected: isSelected }}
-            onPress={() => dispatch(setCategory(path))}
+            onLayout={(event) => {
+              positions.current[path] = event.nativeEvent.layout.x;
+            }}
+            onPress={() => {
+              dispatch(setCategory(path));
+              reveal(path);
+            }}
             style={{
               minHeight: touch,
               justifyContent: "center",

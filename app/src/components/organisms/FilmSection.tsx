@@ -1,9 +1,11 @@
 import { ReactNode } from "react";
 import { FlatList, View, ViewStyle } from "react-native";
 import { useNavigation } from "@react-navigation/native";
+import { useIsRestoring } from "@tanstack/react-query";
 import { useDispatch } from "react-redux";
 import { useMovies } from "../../api/movies";
 import { CategoryPath, categoryName } from "../../constants/categories";
+import { useIsOnline } from "../../hooks/useIsOnline";
 import { setCategory } from "../../redux/modules/category/slice";
 import { spacing } from "../../theme";
 import type { Movie } from "../../types/Movie";
@@ -32,6 +34,8 @@ const FilmSection = ({
 }: Props) => {
   const navigation = useNavigation<RootStackNavigationProp>();
   const dispatch = useDispatch();
+  const isOnline = useIsOnline();
+  const isRestoring = useIsRestoring();
   const { data, error, refetch } = useMovies(path);
 
   const films = data && (select ? select(data) : data);
@@ -63,8 +67,10 @@ const FilmSection = ({
           }}
           initialNumToRender={4}
         />
-      ) : error ? (
+      ) : error && isOnline ? (
         <Notice text={`${name} couldn't be loaded.`} onRetry={refetch} />
+      ) : !isOnline && !isRestoring ? (
+        <Notice text={`${name} isn't saved on this device yet.`} />
       ) : (
         <SkeletonGroup
           style={{

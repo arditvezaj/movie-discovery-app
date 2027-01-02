@@ -306,6 +306,10 @@ const shapeByGenre: [genre: string, shape: keyof typeof shapes][] = [
 
 export const inksOf = (film: Movie) => posterInks[film.id % posterInks.length];
 
+/** The inks when the film has no wide picture, so a drawn poster fills the top of a screen. */
+export const drawnInksOf = (film?: Movie) =>
+  film && !film.backdrop_path && !film.poster_path ? inksOf(film) : undefined;
+
 /** The upper part of a titled sheet holds the shape, the rest the title. */
 const artShare = 0.62;
 const lineHeight = 1.04;

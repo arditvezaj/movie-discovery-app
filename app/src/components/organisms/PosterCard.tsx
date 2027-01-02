@@ -30,7 +30,11 @@ const PosterCard = ({ film }: { film: Movie }) => {
       <View>
         {/* A drawn poster already carries the title. */}
         {!!film.poster_path && (
-          <AppText variant="label" numberOfLines={2}>
+          <AppText
+            variant="label"
+            numberOfLines={2}
+            maxFontSizeMultiplier={1.4}
+          >
             {film.title}
           </AppText>
         )}

@@ -40,22 +40,66 @@ export function useTheme() {
   return { colors: isDark ? dark : light, isDark };
 }
 
-/** Flat print inks for the drawn posters and the tickets: paper, two shapes, text. */
+/** Flat print inks for the drawn posters: paper, two shapes, text. */
 export type Inks = {
   paper: string;
   first: string;
   second: string;
   text: string;
+  /** The status bar that can be read on this paper. */
+  statusBar: "light" | "dark";
 };
 
 export const posterInks: Inks[] = [
-  { paper: "#F2C14B", first: "#C5432C", second: "#14483F", text: "#12241F" },
-  { paper: "#1F3A5F", first: "#F08F74", second: "#F4E3C1", text: "#F7EEDC" },
-  { paper: "#A9D4BE", first: "#C5432C", second: "#14483F", text: "#12241F" },
-  { paper: "#B93E29", first: "#F4E3C1", second: "#F2C14B", text: "#FBF1DF" },
-  { paper: "#14483F", first: "#F2C14B", second: "#E98A6D", text: "#F3F0DC" },
-  { paper: "#9CC7DB", first: "#1F3A5F", second: "#F6EBD3", text: "#12243A" },
-  { paper: "#F0957C", first: "#1F3A5F", second: "#F7E6C4", text: "#1B2230" },
+  {
+    paper: "#F2C14B",
+    first: "#C5432C",
+    second: "#14483F",
+    text: "#12241F",
+    statusBar: "dark",
+  },
+  {
+    paper: "#1F3A5F",
+    first: "#F08F74",
+    second: "#F4E3C1",
+    text: "#F7EEDC",
+    statusBar: "light",
+  },
+  {
+    paper: "#A9D4BE",
+    first: "#C5432C",
+    second: "#14483F",
+    text: "#12241F",
+    statusBar: "dark",
+  },
+  {
+    paper: "#B93E29",
+    first: "#F4E3C1",
+    second: "#F2C14B",
+    text: "#FBF1DF",
+    statusBar: "light",
+  },
+  {
+    paper: "#14483F",
+    first: "#F2C14B",
+    second: "#E98A6D",
+    text: "#F3F0DC",
+    statusBar: "light",
+  },
+  {
+    paper: "#9CC7DB",
+    first: "#1F3A5F",
+    second: "#F6EBD3",
+    text: "#12243A",
+    statusBar: "dark",
+  },
+  {
+    paper: "#F0957C",
+    first: "#1F3A5F",
+    second: "#F7E6C4",
+    text: "#1B2230",
+    statusBar: "dark",
+  },
 ];
 
 export const ticketInks = ["#F2C14B", "#A9D4BE", "#F0A58F", "#9CC7DB"];

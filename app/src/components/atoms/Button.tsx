@@ -15,6 +15,7 @@ const Button = ({ title, onPress, icon, role = "button" }: Props) => {
   return (
     <Pressable
       accessibilityRole={role}
+      accessibilityLabel={title}
       onPress={onPress}
       style={({ pressed }) => ({
         minHeight: 48,
