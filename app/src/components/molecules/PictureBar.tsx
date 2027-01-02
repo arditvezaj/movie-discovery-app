@@ -3,7 +3,8 @@ import { View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Inks, spacing, touch, useTheme } from "../../theme";
+import { useBrowserColors } from "../../hooks/useBrowserColors";
+import { Inks, radius, spacing, touch, useTheme } from "../../theme";
 import AppText from "../atoms/AppText";
 
 type Props = {
@@ -31,6 +32,7 @@ const PictureBar = ({
 }: Props) => {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  useBrowserColors(solid ? colors.background : (inks?.paper ?? "#08120F"));
 
   return (
     <View
@@ -76,16 +78,30 @@ const PictureBar = ({
         }}
       >
         {left}
-        <View pointerEvents="none" style={{ flex: 1 }}>
+        <View
+          pointerEvents="none"
+          style={{ flex: 1, alignItems: "flex-start" }}
+        >
           {(solid || titleOnPicture) && (
-            <AppText
-              variant="item"
-              numberOfLines={1}
-              maxFontSizeMultiplier={1.4}
-              style={!solid && { color: inks?.text ?? "#FFFFFF" }}
+            // On a drawn poster, its paper colour keeps the shapes away from the letters.
+            <View
+              style={{
+                marginLeft: -spacing.sm,
+                paddingHorizontal: spacing.sm,
+                paddingVertical: spacing.xs,
+                borderRadius: radius.sm,
+                backgroundColor: solid ? undefined : inks?.paper,
+              }}
             >
-              {title}
-            </AppText>
+              <AppText
+                variant="item"
+                numberOfLines={1}
+                maxFontSizeMultiplier={1.4}
+                style={!solid && { color: inks?.text ?? "#FFFFFF" }}
+              >
+                {title}
+              </AppText>
+            </View>
           )}
         </View>
         {right}

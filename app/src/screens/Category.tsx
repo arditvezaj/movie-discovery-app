@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useMovies } from "../api/movies";
 import { categoryName } from "../constants/categories";
 import useDebounce from "../hooks/useDebounce";
+import { useBrowserColors } from "../hooks/useBrowserColors";
 import { useIsOnline } from "../hooks/useIsOnline";
 import { useRefresh } from "../hooks/useRefresh";
 import { selectCategory } from "../redux/modules/category/slice";
@@ -29,6 +30,7 @@ const renderItem = ({ item }: { item: Movie }) => <MovieItem film={item} />;
 
 const CategoryScreen = ({ route }: RootStackScreenProps<"Category">) => {
   const { colors } = useTheme();
+  useBrowserColors(colors.background);
   const insets = useSafeAreaInsets();
   const isOnline = useIsOnline();
   const isRestoring = useIsRestoring();
