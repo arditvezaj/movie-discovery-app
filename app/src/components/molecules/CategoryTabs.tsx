@@ -39,7 +39,7 @@ const CategoryTabs = () => {
           <Pressable
             key={path}
             accessibilityRole="tab"
-            accessibilityState={{ selected: isSelected }}
+            aria-selected={isSelected}
             onLayout={(event) => {
               positions.current[path] = event.nativeEvent.layout.x;
             }}
